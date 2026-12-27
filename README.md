@@ -10,12 +10,7 @@ LearnOS is a local-first learning operating system for families, small programs,
 
 ### Try the web demo
 
-Open [LearnOS on GitHub Pages](https://skyevault.github.io/LearnOS/) for a browser-based evaluation. Create a learning home, then sign in with:
-
-```text
-Username: admin
-Password: 12341234
-```
+Open [LearnOS on GitHub Pages](https://skyevault.github.io/LearnOS/) for a browser-based evaluation. It opens with a sample teacher, class and learners already loaded, so there is no sign-in. Choose **Exit** to switch to another sample account. Only the web demo works this way (`VITE_DEMO=true` at build time); desktop and self-hosted builds keep the sign-in.
 
 The web demo keeps its records in that browser on that device. It does not sync accounts, learner data, or progress with other devices. Clearing the site data resets the local demo.
 

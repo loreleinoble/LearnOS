@@ -1,10 +1,11 @@
 import { escapeHtml } from '../app/html'
 import { addAdult, adultsForLearner, authenticateAdult, classesForLearner, classesForTeacher, createClassGroup, getParentControls, removeAdult, removeClassGroup, setAdultCredentials, setAdultsForLearner, updateAdultProfile } from '../app/parent-controls'
 import { authenticateAccount, addLearner, getLearners, getSettings, removeLearner, setActiveLearner, setGuardianCredentials, setLearnerCredentials, updateLearnerProfile, updateOwnerAccount } from '../app/store'
-import { isAdministrator, setSignedInUser } from '../app/session'
+import { isAdministrator, setSignedInUser, type SignedInUser } from '../app/session'
 import { getTheme, setTheme, themes } from '../app/themes'
 import { renderLearnerModules, renderLearnerProgressMaterial } from './admin-learning-controls'
 import { wireLearnerLearningControls } from './admin-learning-controls-wire'
+import { demoAccounts, isDemo } from '../app/demo'
 import { getApp, resetNavigation } from '../nav'
 import { renderHome } from './home'
 import { renderParentDashboard } from './parent-controls'
@@ -13,7 +14,21 @@ import { renderFamilyHub } from './family-hub'
 
 const avatars = ['🌟', '🦊', '🐳', '🦄', '🚀', '🌈']
 
+function openAccount(user: SignedInUser) {
+  setSignedInUser(user)
+  if (user.role === 'Learner') { setActiveLearner(user.accountKey.replace('learner:', '')); resetNavigation(renderHome); return }
+  resetNavigation(user.role === 'Admin' ? renderParentDashboard : user.role === 'Teacher' ? renderTeacherTools : renderFamilyHub)
+}
+
+/** The web demo has no sign-in: pick a sample person and look around. */
+function renderDemoPicker() {
+  const accounts = demoAccounts()
+  getApp().innerHTML = `<main class="profile-picker"><section class="profile-welcome login-welcome"><div class="profile-brand"><span class="profile-brand-mark"></span><div>LearnOS</div></div><p class="os-kicker">WEB DEMO</p><h1>Choose who to be</h1><p>These are sample accounts, so there is nothing to sign in to. What you change stays in this browser.</p></section><section class="profile-selection login-selection"><div class="profile-add-form"><div><p class="os-kicker">SAMPLE ACCOUNTS</p><h2>Open a workspace</h2></div>${accounts.map((account, index) => `<button type="button" class="os-secondary" data-demo-account="${index}">${escapeHtml(account.name)}${account.role === 'Admin' ? '' : ` · ${account.role}`}</button>`).join('')}</div></section></main>`
+  document.querySelectorAll<HTMLButtonElement>('[data-demo-account]').forEach(button => button.addEventListener('click', () => openAccount(accounts[Number(button.dataset.demoAccount)])))
+}
+
 export function renderProfilePicker() {
+  if (isDemo) { renderDemoPicker(); return }
   getApp().innerHTML = `<main class="profile-picker"><section class="profile-welcome login-welcome"><div class="profile-brand"><span class="profile-brand-mark"></span><div>LearnOS</div></div><p class="os-kicker">LOCAL LEARNING ENVIRONMENT</p><h1>Choose your learning space</h1><p>Sign in with your own account. Learners, parents, guardians, and teachers each enter through the workspace made for them.</p></section><section class="profile-selection login-selection"><form id="account-login" class="profile-add-form account-login"><div><p class="os-kicker">SIGN IN</p><h2>Welcome back</h2></div><label>Username<input id="account-username" required maxlength="40" autocomplete="username" placeholder="Your username"></label><label>Password<input id="account-password" type="password" required minlength="8" maxlength="128" autocomplete="current-password" placeholder="Your password"></label><button class="os-primary">Enter LearnOS</button><p class="parent-error" id="account-login-error" aria-live="polite"></p></form><aside class="profile-add-form login-note"><p class="os-kicker">ONE ACCOUNT, ONE SPACE</p><h2>Role-based access</h2><p>Parents and guardians manage people, access, and learning plans. Teachers open teaching tools. Learners open their own learning hub.</p><small>Administrators create and manage local accounts after they sign in.</small></aside></section></main>`
   document.querySelector('.login-welcome .os-kicker')!.textContent = 'LOCAL-FIRST • PRIVATE BY DEFAULT'
   document.querySelector('.login-welcome h1')!.textContent = 'Local Learning Environment'

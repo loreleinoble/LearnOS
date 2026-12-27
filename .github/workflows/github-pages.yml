@@ -31,6 +31,8 @@ jobs:
         run: npm ci
       - name: Build website
         working-directory: apps/homeschool-console
+        env:
+          VITE_DEMO: 'true'
         run: npm run build
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

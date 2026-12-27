@@ -10,9 +10,11 @@ import { getActiveWorkspace, getSignedInUser } from './app/session'
 import { renderTeacherTools } from './pages/teacher-tools'
 import { renderParentDashboard } from './pages/parent-controls'
 import { renderFamilyHub } from './pages/family-hub'
+import { isDemo, startDemo } from './app/demo'
 
 applyTheme()
 installKioskExitGuard()
+if (isDemo) await startDemo()
 
 const signedIn = getSignedInUser()
 const workspace = getActiveWorkspace()
